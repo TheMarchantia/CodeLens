@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#05080f">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="CodeLens — AI-powered Python code comment generator.">
-  <title>CodeLens — AI Code Comment Generator</title>
+  <meta name="description" content="CodeLens — NLP-based Python code comment generator using AST analysis and LLM inference.">
+  <title>CodeLens — NLP Code Comment Generator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,13 +29,13 @@
   <main class="shell">
     <section class="hero glass">
       <div>
-        <div class="eyebrow">AI CODE COMMENT GENERATOR</div>
+        <div class="eyebrow">NLP CODE COMMENT GENERATOR</div>
         <h1>Understand your Python code at a glance.</h1>
-        <p>Generate concise, context-aware comments with AST analysis and Groq inference. No local model required.</p>
+        <p>Generates concise, context-aware comments using AST-based structural analysis and LLM inference.</p>
       </div>
       <div class="hero-badge">
-        <strong>Fast cloud inference</strong>
-        <span>Bring your own Groq API key</span>
+        <strong>NLP pipeline</strong>
+        <span>AST parsing → LLM comment generation</span>
       </div>
     </section>
 
@@ -49,15 +49,6 @@
           </div>
         </div>
         <textarea id="codeInput" class="editor" spellcheck="false" placeholder="# Paste your Python code here..."></textarea>
-
-        <div class="provider-card">
-          <div class="provider-title"><span>GROQ PROVIDER</span><span class="secure">🔒 Session-only key</span></div>
-          <div class="provider-grid">
-            <label class="field grow"><span>API key</span><input id="apiKey" type="password" autocomplete="off" placeholder="gsk_..." /></label>
-            <label class="field model-field"><span>Model</span><select id="modelSelect"></select></label>
-          </div>
-          <div class="hint">Your key is sent only with your generation request and is not stored by CodeLens.</div>
-        </div>
 
         <div class="options">
           <label class="check"><input id="skipTrivial" type="checkbox"><span>Skip one-line functions</span></label>
@@ -101,11 +92,11 @@
     </section>
 
     <section class="tips glass">
-      <div><span class="tip-icon">✦</span><div><strong>How it works</strong><p>Python AST → structural metrics → Groq → comment insertion → Black formatting.</p></div></div>
-      <div><span class="tip-icon">◎</span><div><strong>Privacy model</strong><p>Use your own key. Code is sent to Groq for generation; CodeLens does not persist your code or key.</p></div></div>
+      <div><span class="tip-icon">✦</span><div><strong>How it works</strong><p>Python AST → structural metrics → LLM inference → comment insertion → Black formatting.</p></div></div>
+      <div><span class="tip-icon">◎</span><div><strong>Privacy</strong><p>Your code is sent to the model for generation and is not stored by CodeLens.</p></div></div>
     </section>
 
-    <footer>CodeLens · Groq-powered · AST Complexity Analysis · Built for Python</footer>
+    <footer>CodeLens · NLP-based Comment Generation · AST Complexity Analysis</footer>
   </main>
 
   <div class="toast" id="toast"></div>
