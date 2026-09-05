@@ -128,28 +128,9 @@ function renderStats(report) {
   ].map(([label,value,small])=>`<div class="stat"><div class="label">${label}</div><div class="value">${value}</div><small>${small}</small></div>`).join("");
 }
 
-async function loadModels() {
-  const select = $("modelSelect");
-  select.innerHTML = `<option>openai/gpt-oss-20b</option>`;
-  try {
-    const res = await fetch(apiUrl("/api/models"));
-    if (!res.ok) throw new Error("Model service unavailable");
-    const data = await res.json();
-    if (Array.isArray(data.models) && data.models.length) {
-      select.innerHTML = data.models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-      const preferred = ["openai/gpt-oss-20b","openai/gpt-oss-120b","llama-3.3-70b-versatile"].find(m => data.models.includes(m));
-      if (preferred) select.value = preferred;
-    }
-  } catch {
-    toast("Using the default Groq model list.", false);
-  }
-}
-
 async function generate() {
   if (state.busy) return;
   const code = $("codeInput").value;
-  const apiKey = $("apiKey").value.trim();
-  if (!apiKey) return toast("Enter your Groq API key first.", true);
   if (!code.trim()) return toast("Paste Python code or upload a .py file.", true);
 
   setBusy(true); setStatus("Generating…");
@@ -161,8 +142,6 @@ async function generate() {
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
         code,
-        api_key: apiKey,
-        model: $("modelSelect").value,
         skip_trivial: $("skipTrivial").checked,
         top_level_only: $("topLevelOnly").checked,
       }),
@@ -270,4 +249,3 @@ document.querySelectorAll(".tab").forEach(btn => {
 
 renderStats({blocks:[]});
 renderBlocks([]);
-loadModels();
