@@ -3,23 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#05080f">
+  <meta name="theme-color" content="#0c0b09">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="CodeLens — NLP-based Python code comment generator using AST analysis and LLM inference.">
   <title>CodeLens — NLP Code Comment Generator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
-    <span class="grid-glow"></span>
-  </div>
-
-  <header class="topbar glass">
-    <div class="brand"><span class="brand-mark">⚡</span><span>Code<span>Lens</span></span></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">&gt;_</span><span>Code<span>Lens</span></span></div>
     <div class="top-meta">
       <span class="pill">GROQ CLOUD</span>
       <span id="serviceStatus" class="status-dot"><i></i> Ready</span>
@@ -27,7 +22,7 @@
   </header>
 
   <main class="shell">
-    <section class="hero glass">
+    <section class="hero">
       <div>
         <div class="eyebrow">NLP CODE COMMENT GENERATOR</div>
         <h1>Understand your Python code at a glance.</h1>
@@ -40,9 +35,9 @@
     </section>
 
     <section class="workspace">
-      <div class="panel glass">
+      <div class="panel">
         <div class="panel-head">
-          <div><span class="kicker">SOURCE</span><h2>Python input</h2></div>
+          <div><span class="kicker">01 · SOURCE</span><h2>Python input</h2></div>
           <div class="head-actions">
             <button id="sampleBtn" class="btn ghost">Load sample</button>
             <label class="btn ghost file-btn">Upload .py<input id="fileInput" type="file" accept=".py,text/x-python"></label>
@@ -56,15 +51,15 @@
         </div>
 
         <div class="actions">
-          <button id="generateBtn" class="btn primary">⚡ Generate Comments</button>
+          <button id="generateBtn" class="btn primary">Generate comments</button>
           <button id="clearBtn" class="btn ghost">Clear</button>
         </div>
         <div class="progress" id="progress"></div>
       </div>
 
-      <div class="panel glass output">
+      <div class="panel output">
         <div class="panel-head">
-          <div><span class="kicker">RESULT</span><h2>Commented code</h2></div>
+          <div><span class="kicker">02 · RESULT</span><h2>Commented code</h2></div>
           <div class="head-actions">
             <button id="copyBtn" class="btn ghost">Copy</button>
             <button id="downloadBtn" class="btn ghost">Download .py</button>
@@ -72,8 +67,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab active" data-tab="code">Commented Code</button>
-          <button class="tab" data-tab="blocks">Block Explorer</button>
+          <button class="tab active" data-tab="code">Commented code</button>
+          <button class="tab" data-tab="blocks">Block explorer</button>
           <button class="tab" data-tab="stats">Stats</button>
         </div>
 
@@ -91,12 +86,12 @@
       </div>
     </section>
 
-    <section class="tips glass">
-      <div><span class="tip-icon">✦</span><div><strong>How it works</strong><p>Python AST → structural metrics → LLM inference → comment insertion → Black formatting.</p></div></div>
-      <div><span class="tip-icon">◎</span><div><strong>Privacy</strong><p>Your code is sent to the model for generation and is not stored by CodeLens.</p></div></div>
+    <section class="tips">
+      <div><span class="tip-icon">//</span><div><strong>How it works</strong><p>Python AST → structural metrics → LLM inference → comment insertion → Black formatting.</p></div></div>
+      <div><span class="tip-icon">##</span><div><strong>Privacy</strong><p>Your code is sent to the model for generation and is not stored by CodeLens.</p></div></div>
     </section>
 
-    <footer>CodeLens · NLP-based Comment Generation · AST Complexity Analysis</footer>
+    <footer>CodeLens · NLP-based comment generation · AST complexity analysis</footer>
   </main>
 
   <div class="toast" id="toast"></div>
