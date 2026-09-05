@@ -1,8 +1,10 @@
 """
-CodeLens public API.
+CodeLens API.
 
-Groq-powered serverless backend for Vercel.
-The API key is supplied per request and is never written to disk or returned.
+Groq-powered serverless backend for Vercel. The Groq API key is read from the
+GROQ_API_KEY environment variable (set it in Vercel's Environment Variables,
+or export it locally before running uvicorn) — it is never sent from or
+returned to the client.
 """
 from __future__ import annotations
 
@@ -45,6 +47,22 @@ DEFAULT_MODEL = "openai/gpt-oss-20b"
 MAX_SOURCE_CHARS = 120_000
 MAX_BLOCKS = 50
 
+_groq_client: Groq | None = None
+
+
+def _get_groq_client() -> Groq:
+    """Lazily builds a singleton Groq client from the GROQ_API_KEY env var."""
+    global _groq_client
+    if _groq_client is None:
+        key = os.environ.get("GROQ_API_KEY", "").strip()
+        if not key:
+            raise HTTPException(
+                status_code=500,
+                detail="GROQ_API_KEY is not configured on the server.",
+            )
+        _groq_client = Groq(api_key=key)
+    return _groq_client
+
 SYSTEM_PROMPT = """You are a senior Python engineer writing concise documentation comments.
 
 Your task is to write EXACTLY ONE useful comment for the supplied Python function,
@@ -70,8 +88,6 @@ Rules:
 
 class GenerateRequest(BaseModel):
     code: str = Field(min_length=1, max_length=MAX_SOURCE_CHARS)
-    api_key: str = Field(min_length=1)
-    model: str = DEFAULT_MODEL
     skip_trivial: bool = False
     top_level_only: bool = False
 
@@ -126,15 +142,9 @@ def _prompt_for(block) -> str:
         f"Code:\n{code}"
     )
 
-def _generator_for(api_key: str, model: str) -> Groq:
-    key = api_key.strip()
-    if not key:
-        raise HTTPException(status_code=400, detail="Enter a Groq API key.")
-    return Groq(api_key=key)
-
-def _completion(client: Groq, model: str, block) -> str:
+def _completion(client: Groq, block) -> str:
     response = client.chat.completions.create(
-        model=model,
+        model=DEFAULT_MODEL,
         messages=[
             {
                 "role": "user",
@@ -195,19 +205,6 @@ def _report(blocks, comments, metrics, elapsed, model):
 async def health():
     return {"status": "ok", "service": "CodeLens API"}
 
-@app.get("/api/models")
-async def models():
-    # Deliberately return production-capable public text models that are currently
-    # documented by Groq; the user still supplies the key when generating.
-    return {
-        "models": [
-            "openai/gpt-oss-20b",
-            "openai/gpt-oss-120b",
-            "llama-3.3-70b-versatile",
-            "llama-3.1-8b-instant",
-        ]
-    }
-
 @app.post("/api/generate")
 async def generate(req: GenerateRequest):
     code = req.code
@@ -226,18 +223,18 @@ async def generate(req: GenerateRequest):
             detail=f"Too many code blocks ({len(blocks)}). Maximum is {MAX_BLOCKS}.",
         )
 
-    client = _generator_for(req.api_key, req.model.strip() or DEFAULT_MODEL)
+    client = _get_groq_client()
 
     async def stream() -> AsyncIterator[str]:
         started = time.perf_counter()
         comments: dict[int, str] = {}
         metrics: dict[int, dict] = {}
-        yield _json_event("start", {"total": len(blocks), "model": req.model})
+        yield _json_event("start", {"total": len(blocks), "model": DEFAULT_MODEL})
 
         for index, block in enumerate(blocks, start=1):
             metrics[block.start_line] = _metrics_payload(block)
             try:
-                comment = _completion(client, req.model.strip() or DEFAULT_MODEL, block)
+                comment = _completion(client, block)
             except Exception as exc:
                 comment = f"Generation failed: {type(exc).__name__}: {exc}"
             comments[block.start_line] = comment
@@ -255,7 +252,7 @@ async def generate(req: GenerateRequest):
             insert_comments(code, blocks, comments)
         )
         elapsed = time.perf_counter() - started
-        report = _report(blocks, comments, metrics, elapsed, req.model)
+        report = _report(blocks, comments, metrics, elapsed, DEFAULT_MODEL)
         yield _json_event(
             "done",
             {
