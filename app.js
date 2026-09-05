@@ -52,6 +52,46 @@ const state = {
   busy: false,
 };
 
+const OUTPUT_PLACEHOLDER = "Generated code will appear here...";
+
+function escapeCodeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Finds the index of a "#" that starts a comment, ignoring "#" inside
+// string literals (tracks a simple quote state, honoring backslash escapes).
+function findCommentIndex(line) {
+  let inString = false;
+  let quoteChar = "";
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (inString) {
+      if (c === "\\") { i++; continue; }
+      if (c === quoteChar) inString = false;
+    } else if (c === '"' || c === "'") {
+      inString = true;
+      quoteChar = c;
+    } else if (c === "#") {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function renderOutputCode(code) {
+  const el = $("codeOutput");
+  if (!code) {
+    el.innerHTML = `<span class="placeholder">${OUTPUT_PLACEHOLDER}</span>`;
+    return;
+  }
+  el.innerHTML = code.split("\n").map(line => {
+    const esc = escapeCodeHtml(line);
+    const idx = findCommentIndex(esc);
+    if (idx === -1) return esc;
+    return `${esc.slice(0, idx)}<span class="cmt">${esc.slice(idx)}</span>`;
+  }).join("\n");
+}
+
 function toast(message, isError = false) {
   const el = $("toast");
   el.textContent = message;
@@ -179,7 +219,7 @@ async function generate() {
         } else if (event.type === "done") {
           state.finalCode = d.final_code || "";
           state.report = d.report || null;
-          $("codeOutput").value = state.finalCode;
+          renderOutputCode(state.finalCode);
           $("timing").textContent = `${d.block_count} blocks · ${d.elapsed_seconds}s`;
           renderStats(state.report);
           renderBlocks(state.blocks);
@@ -211,7 +251,7 @@ $("fileInput").addEventListener("change", async e => {
 $("generateBtn").addEventListener("click", generate);
 $("clearBtn").addEventListener("click", () => {
   $("codeInput").value = "";
-  $("codeOutput").value = "";
+  renderOutputCode("");
   $("progress").textContent = "";
   state.finalCode = ""; state.report = null; state.blocks = [];
   renderBlocks([]); renderStats({blocks:[]});
