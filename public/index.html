@@ -43,6 +43,7 @@
             <label class="btn ghost file-btn">Upload .py<input id="fileInput" type="file" accept=".py,text/x-python"></label>
           </div>
         </div>
+        <div class="tabs tabs-spacer" aria-hidden="true"><button class="tab">&nbsp;</button></div>
         <textarea id="codeInput" class="editor" spellcheck="false" placeholder="# Paste your Python code here..."></textarea>
 
         <div class="options">
@@ -73,7 +74,7 @@
         </div>
 
         <div class="tab-panel active" id="tab-code">
-          <textarea id="codeOutput" class="editor output-editor" readonly spellcheck="false" placeholder="Generated code will appear here..."></textarea>
+          <pre id="codeOutput" class="editor output-editor code-output" tabindex="0"><span class="placeholder">Generated code will appear here...</span></pre>
         </div>
         <div class="tab-panel" id="tab-blocks"><div id="blockExplorer" class="empty">Generate comments to explore your functions and classes.</div></div>
         <div class="tab-panel" id="tab-stats"><div id="stats" class="stats-grid"></div></div>
