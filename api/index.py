@@ -15,6 +15,7 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
@@ -274,3 +275,12 @@ async def generate(req: GenerateRequest):
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# Vercel routes every request (not just /api/*) to this app, so the frontend
+# is served here too. This mount is registered last, after all /api/* routes,
+# so those still take priority; everything else falls through to the static
+# files in public/ (index.html, style.css, app.js).
+app.mount(
+    "/", StaticFiles(directory=os.path.join(ROOT, "public"), html=True), name="static"
+)

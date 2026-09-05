@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05080f">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="CodeLens — AI-powered Python code comment generator.">
+  <title>CodeLens — AI Code Comment Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
+    <span class="grid-glow"></span>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Code<span>Lens</span></span></div>
+    <div class="top-meta">
+      <span class="pill">GROQ CLOUD</span>
+      <span id="serviceStatus" class="status-dot"><i></i> Ready</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero glass">
+      <div>
+        <div class="eyebrow">AI CODE COMMENT GENERATOR</div>
+        <h1>Understand your Python code at a glance.</h1>
+        <p>Generate concise, context-aware comments with AST analysis and Groq inference. No local model required.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>Fast cloud inference</strong>
+        <span>Bring your own Groq API key</span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel glass">
+        <div class="panel-head">
+          <div><span class="kicker">SOURCE</span><h2>Python input</h2></div>
+          <div class="head-actions">
+            <button id="sampleBtn" class="btn ghost">Load sample</button>
+            <label class="btn ghost file-btn">Upload .py<input id="fileInput" type="file" accept=".py,text/x-python"></label>
+          </div>
+        </div>
+        <textarea id="codeInput" class="editor" spellcheck="false" placeholder="# Paste your Python code here..."></textarea>
+
+        <div class="provider-card">
+          <div class="provider-title"><span>GROQ PROVIDER</span><span class="secure">🔒 Session-only key</span></div>
+          <div class="provider-grid">
+            <label class="field grow"><span>API key</span><input id="apiKey" type="password" autocomplete="off" placeholder="gsk_..." /></label>
+            <label class="field model-field"><span>Model</span><select id="modelSelect"></select></label>
+          </div>
+          <div class="hint">Your key is sent only with your generation request and is not stored by CodeLens.</div>
+        </div>
+
+        <div class="options">
+          <label class="check"><input id="skipTrivial" type="checkbox"><span>Skip one-line functions</span></label>
+          <label class="check"><input id="topLevelOnly" type="checkbox"><span>Top-level only</span></label>
+        </div>
+
+        <div class="actions">
+          <button id="generateBtn" class="btn primary">⚡ Generate Comments</button>
+          <button id="clearBtn" class="btn ghost">Clear</button>
+        </div>
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <div class="panel glass output">
+        <div class="panel-head">
+          <div><span class="kicker">RESULT</span><h2>Commented code</h2></div>
+          <div class="head-actions">
+            <button id="copyBtn" class="btn ghost">Copy</button>
+            <button id="downloadBtn" class="btn ghost">Download .py</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="code">Commented Code</button>
+          <button class="tab" data-tab="blocks">Block Explorer</button>
+          <button class="tab" data-tab="stats">Stats</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-code">
+          <textarea id="codeOutput" class="editor output-editor" readonly spellcheck="false" placeholder="Generated code will appear here..."></textarea>
+        </div>
+        <div class="tab-panel" id="tab-blocks"><div id="blockExplorer" class="empty">Generate comments to explore your functions and classes.</div></div>
+        <div class="tab-panel" id="tab-stats"><div id="stats" class="stats-grid"></div></div>
+
+        <div class="export-bar">
+          <button id="downloadMd" class="btn subtle">Markdown report</button>
+          <button id="downloadJson" class="btn subtle">JSON metadata</button>
+          <span id="timing"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tips glass">
+      <div><span class="tip-icon">✦</span><div><strong>How it works</strong><p>Python AST → structural metrics → Groq → comment insertion → Black formatting.</p></div></div>
+      <div><span class="tip-icon">◎</span><div><strong>Privacy model</strong><p>Use your own key. Code is sent to Groq for generation; CodeLens does not persist your code or key.</p></div></div>
+    </section>
+
+    <footer>CodeLens · Groq-powered · AST Complexity Analysis · Built for Python</footer>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
