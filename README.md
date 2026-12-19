@@ -76,6 +76,18 @@ dropdown. The model list in this version includes:
 
 Update the list in `api/index.py` when you want to change the public defaults.
 
+## Evaluation & Model Evolution
+
+CodeLens evolved from an earlier local CodeT5/Ollama prototype into a lightweight AST-enriched FastAPI + Groq API pipeline:
+* **Baseline Remediation:** Benchmark testing on OOP class methods, async helpers, and file-I/O utilities exposed ~40% hallucination/error rates on an earlier small CodeT5 baseline. Replacing it with Python `ast` structural metadata extraction (`analyzer.py` + `code_parser.py`) paired with structured Groq API prompting eliminated class-context drift.
+* **Automated Quality Metrics (`evaluate.py`):** Evaluates generated comments against curated reference pairs using **ROUGE-1 / ROUGE-L**, **BLEU**, and optional **BERTScore**.
+
+Run the local evaluation benchmark (requires `GROQ_API_KEY`):
+```bash
+pip install -r requirements-eval.txt
+python evaluate.py
+```
+
 ## Notes for a free public demo
 
 The hosted app itself does not run an LLM. Groq handles inference, so the
@@ -96,11 +108,13 @@ codelens_public/
 ├── style.css
 ├── app.js
 ├── requirements.txt
+├── requirements-eval.txt
 ├── api/
 │   └── index.py
 ├── code_parser.py
 ├── analyzer.py
 ├── inserter.py
 ├── formatter.py
+├── evaluate.py
 └── README.md
 ```

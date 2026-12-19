@@ -1,0 +1,4 @@
+rouge-score
+nltk
+# Optional semantic similarity metric:
+# bert-score
